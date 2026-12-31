@@ -45,3 +45,18 @@ export function topBar(title, onBack, action) {
     h('h1', {}, title),
     action ? h('button', { class: 'bar-btn end', onclick: action.run }, action.label) : h('span'));
 }
+
+/**
+ * Ask before doing something that cannot be undone.
+ * choices: [{ label, run }]. The last button always closes with no change.
+ */
+export function ask(root, title, text, choices, cancel) {
+  const close = () => { dialog.close(); dialog.remove(); };
+  const dialog = h('dialog', { class: 'ask', 'aria-label': title, oncancel: (e) => { e.preventDefault(); close(); } },
+    h('h2', {}, title),
+    h('p', {}, text),
+    choices.map(({ label, run }) => h('button', { class: 'big', onclick: () => { close(); run(); } }, label)),
+    h('button', { class: 'plain', onclick: close }, cancel));
+  root.append(dialog);
+  dialog.showModal();
+}

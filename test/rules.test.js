@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { shuffle } from '../ui.js';
-import { newPot, draw } from '../games/pot.js';
+import { newPot, draw, newGame, takeTurn, undoTurn } from '../games/pot.js';
 import { deal, maxImposters } from '../games/deal.js';
 import { PACKS } from '../games/words.js';
 
@@ -54,4 +54,29 @@ test('every word has a hint and no pack repeats a word', () => {
 test('every file saved for offline use exists', () => {
   const list = readFileSync('sw.js', 'utf8').match(/FILES = \[([^\]]+)\]/)[1].match(/'[^']+'/g);
   for (const f of list) assert.ok(existsSync(f.slice(1, -1)), f);
+});
+
+test('undo puts balls back, even across a refill, and is not a reroll', () => {
+  for (let n = 0; n < 200; n++) {
+    let s = newGame(shuffle);
+    const before = s.pot.balls;
+    const two = takeTurn(s, 2, shuffle);
+    s = undoTurn(two);
+    assert.deepEqual(s.pot.balls, before);
+    assert.deepEqual(s.drawn, []);
+    const one = takeTurn(s, 1, shuffle);
+    assert.equal(one.drawn[0], two.drawn[0]);
+    assert.deepEqual([...one.pot.balls, ...one.drawn].sort(), [...before].sort());
+
+    for (let i = 0; i < 10; i++) s = takeTurn(s, 2, shuffle);
+    s = takeTurn(s, 1, shuffle);
+    const last = s.pot;
+    s = takeTurn(s, 2, shuffle);
+    assert.ok(s.refilled && s.pot.starsIn);
+    s = undoTurn(s);
+    assert.deepEqual(s.pot, last);
+    assert.equal(s.pot.starsIn, false);
+  }
+  const fresh = newGame(shuffle);
+  assert.equal(undoTurn(fresh), fresh);
 });

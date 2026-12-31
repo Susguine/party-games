@@ -1,5 +1,5 @@
-import { h, load, save, shuffle, topBar } from '../ui.js';
-import { POWERUPS, newPot, draw } from './pot.js';
+import { ask, h, load, save, shuffle, topBar } from '../ui.js';
+import { POWERUPS, newGame, takeTurn, undoTurn } from './pot.js';
 
 const KEY = 'speedball';
 const byId = Object.fromEntries(POWERUPS.map((p) => [p.id, p]));
@@ -25,12 +25,12 @@ function tock(delay) {
 }
 
 function open(root, goHome) {
-  let state = load(KEY, null) ?? { pot: newPot(shuffle), drawn: [], refilled: false };
+  let state = { ...newGame(shuffle), ...load(KEY, {}) };
   let locked = false;
 
-  function play() {
+  function play(dropping = false) {
     const left = state.pot.balls.length;
-    const table = h('section', { class: `table drew-${state.drawn.length}`, 'aria-live': 'polite' },
+    const table = h('section', { class: `table drew-${state.drawn.length} ${dropping ? 'dropping' : ''}`, 'aria-live': 'polite' },
       state.drawn.length
         ? state.drawn.map((id, i) => h('div', { class: 'half' },
             h('div', { class: 'ball', style: `--i:${i}`, 'aria-hidden': 'true' }, byId[id].icon),
@@ -43,9 +43,11 @@ function open(root, goHome) {
       topBar('Super Speedball Charged', goHome, { label: 'Rules', run: rules }),
       table,
       h('footer', { class: 'controls' },
-        h('p', { class: 'pot-count' },
-          state.refilled ? 'Pot refilled, Stars included. ' : '',
-          `${left} ${left === 1 ? 'ball' : 'balls'} left in the pot`),
+        state.refilled && h('p', { class: 'refilled' }, 'Pot refilled, Stars included'),
+        h('div', { class: 'tools' },
+          h('button', { class: 'tool', disabled: state.past.length === 0, onclick: undo }, 'Undo draw'),
+          h('p', { class: 'pot-count' }, `${left} left in pot`),
+          h('button', { class: 'tool end', onclick: confirmNew }, 'New game')),
         h('div', { class: 'draw-row' },
           h('button', { class: 'big', onclick: () => pull(1) }, 'Draw 1 ball'),
           h('button', { class: 'big', onclick: () => pull(2) }, 'Draw 2 balls'))));
@@ -55,15 +57,26 @@ function open(root, goHome) {
     if (locked) return; // Stops a double tap from burning extra balls.
     locked = true;
     setTimeout(() => { locked = false; }, 700);
-    state = draw(state.pot, count, shuffle);
+    state = takeTurn(state, count, shuffle);
+    save(KEY, state);
+    play(true);
+    for (let i = 0; i < count; i++) tock(0.22 + i * 0.15);
+  }
+
+  function undo() {
+    state = undoTurn(state);
     save(KEY, state);
     play();
-    for (let i = 0; i < count; i++) tock(0.22 + i * 0.15);
+  }
+
+  function confirmNew() {
+    ask(root, 'Start a new game?', 'The pot goes back to the first 22 balls, with no Stars until it refills.',
+      [{ label: 'New game', run: () => { state = newGame(shuffle); save(KEY, state); play(); } }], 'Keep playing');
   }
 
   function rules() {
     root.replaceChildren(
-      topBar('Rules', play),
+      topBar('Rules', () => play()),
       h('div', { class: 'scroll' },
         h('ol', { class: 'steps' },
           h('li', {}, 'Two teams stand at opposite ends of the table with their cans.'),
@@ -73,15 +86,7 @@ function open(root, goHome) {
         h('p', {}, 'The first pot holds 22 balls, two of each power-up except the Star. When it runs out, all 24 go back in and the Stars join.'),
         h('ul', { class: 'power-list' }, POWERUPS.map((p) => h('li', {},
           h('span', { class: 'ball small', 'aria-hidden': 'true' }, p.icon),
-          h('div', {}, h('h2', {}, p.name), h('p', {}, p.rule))))),
-        h('button', { class: 'big', onclick: restart }, 'Start a new game'),
-        h('p', { class: 'note' }, 'This resets the pot to the first 22 balls.')));
-  }
-
-  function restart() {
-    state = { pot: newPot(shuffle), drawn: [], refilled: false };
-    save(KEY, state);
-    play();
+          h('div', {}, h('h2', {}, p.name), h('p', {}, p.rule)))))));
   }
 
   play();

@@ -1,4 +1,4 @@
-import { h, load, save, shuffle, topBar } from '../ui.js';
+import { ask, h, load, save, shuffle, topBar } from '../ui.js';
 import { PACKS } from './words.js';
 import { deal, maxImposters, MIN_PLAYERS, MAX_PLAYERS } from './deal.js';
 
@@ -21,12 +21,17 @@ function open(root, goHome) {
   }
 
   /** A text box plus Add button. Refocuses so you can keep typing names. */
-  function adder(id, placeholder, onAdd) {
-    const input = h('input', { id, placeholder, 'aria-label': placeholder, maxlength: 24, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done' });
+  function adder(id, placeholder, taken, onAdd) {
+    const input = h('input', { id, placeholder, 'aria-label': placeholder, maxlength: 24, oninput: () => input.setCustomValidity(''), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done' });
     return h('form', { class: 'adder', onsubmit: (e) => {
       e.preventDefault();
       const value = input.value.trim();
       if (!value) return;
+      if (taken.some((t) => t.toLowerCase() === value.toLowerCase())) {
+        input.setCustomValidity(`${value} is already on the list`);
+        input.reportValidity();
+        return;
+      }
       onAdd(value);
       setup();
       document.getElementById(id)?.focus({ preventScroll: true });
@@ -57,7 +62,7 @@ function open(root, goHome) {
           h('h2', {}, 'Players'),
           chips(players, (i) => { players = players.filter((_, j) => j !== i); save(PLAYERS, players); }),
           players.length < MAX_PLAYERS
-            ? adder('add-player', 'Player name', (name) => { players = [...players, name]; save(PLAYERS, players); })
+            ? adder('add-player', 'Player name', players, (name) => { players = [...players, name]; save(PLAYERS, players); })
             : h('p', { class: 'note' }, `That’s the limit of ${MAX_PLAYERS} players.`)),
         h('section', {},
           h('h2', {}, 'Categories'),
@@ -66,8 +71,8 @@ function open(root, goHome) {
         settings.packs.includes(OWN) && h('section', {},
           h('h2', {}, OWN),
           chips(settings.own, (i) => { settings.own.splice(i, 1); saveSettings(); }),
-          adder('add-word', 'Add a word', (word) => {
-            if (!settings.own.includes(word)) settings.own.push(word);
+          adder('add-word', 'Add a word', settings.own, (word) => {
+            settings.own.push(word);
             saveSettings();
           })),
         h('section', { class: 'row' },
@@ -100,7 +105,13 @@ function open(root, goHome) {
     else reveal(round);
   }
 
-  function quit() { save('imposter.round', null); setup(); }
+  const changeSetup = () => { save('imposter.round', null); setup(); };
+  const home = () => goHome(); // The round stays saved, so Back never loses a game.
+
+  const newAction = (round) => ({ label: 'New game', run: () => ask(root, 'Start a new game?',
+    round.revealed ? 'Same players, or change things up first.' : 'This round ends and nobody finds out the word.',
+    [{ label: 'Deal a new word', run: start }, { label: 'Change players or categories', run: changeSetup }],
+    round.revealed ? 'Close' : 'Keep playing') });
 
   function pass(round) {
     const { turn } = round;
@@ -126,20 +137,21 @@ function open(root, goHome) {
     hide();
 
     root.replaceChildren(
-      topBar(`Player ${turn + 1} of ${round.players.length}`, quit),
+      topBar(`Player ${turn + 1} of ${round.players.length}`, home, newAction(round)),
       h('section', { class: 'stage' }, h('h2', { class: 'who' }, round.players[turn]), card),
       h('footer', { class: 'controls' }, done));
   }
 
   function discuss(round) {
+    const label = round.imposters.length > 1 ? 'Reveal the imposters' : 'Reveal the imposter';
     root.replaceChildren(
-      topBar('Imposter', quit),
+      topBar('Imposter', home, newAction(round)),
       h('section', { class: 'stage' },
         h('h2', { class: 'who' }, `${round.players[round.first]} goes first`),
         h('p', {}, 'Take turns saying one word about the secret word. Then talk it out and vote.')),
       h('footer', { class: 'controls' },
-        h('button', { class: 'big', onclick: () => show({ ...round, revealed: true }) },
-          round.imposters.length > 1 ? 'Reveal the imposters' : 'Reveal the imposter')));
+        h('button', { class: 'big', onclick: () => ask(root, `${label}?`, 'Make sure everyone has voted.',
+          [{ label: 'Reveal', run: () => show({ ...round, revealed: true }) }], 'Not yet') }, label)));
   }
 
   function reveal(round) {
@@ -150,7 +162,7 @@ function open(root, goHome) {
       showWord.remove();
     } }, 'Show the word');
     root.replaceChildren(
-      topBar('Imposter', quit),
+      topBar('Imposter', home, newAction(round)),
       h('section', { class: 'stage' },
         h('h2', { class: 'who' }, names.length > 1 ? `The imposters were ${names.join(' and ')}` : `The imposter was ${names[0]}`),
         wordLine, showWord),

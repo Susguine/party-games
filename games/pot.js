@@ -42,3 +42,22 @@ export function draw(pot, count, shuffle) {
   }
   return { drawn, refilled, pot: { balls, starsIn: pot.starsIn || refilled } };
 }
+
+const MAX_UNDO = 20;
+
+/** Everything Speedball saves: the pot, the balls on screen, and past draws for undo. */
+export const newGame = (shuffle) => ({ pot: newPot(shuffle), drawn: [], refilled: false, past: [], undone: false });
+
+export function takeTurn(state, count, shuffle) {
+  const { pot, drawn, refilled, past } = state;
+  const next = draw(pot, count, shuffle);
+  // After an undo you get the same first ball back, so undo is not a free reroll.
+  // The rest gets mixed again, because everyone saw what was coming next.
+  if (state.undone) next.pot.balls = shuffle(next.pot.balls);
+  return { ...next, past: [...past, { pot, drawn, refilled }].slice(-MAX_UNDO), undone: false };
+}
+
+export function undoTurn(state) {
+  if (state.past.length === 0) return state;
+  return { ...state.past.at(-1), past: state.past.slice(0, -1), undone: true };
+}

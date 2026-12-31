@@ -1,6 +1,6 @@
 // Saves the whole app on the phone so it works with no internet.
 // Bump VERSION with each change, or phones keep running the old copy.
-const VERSION = 'party-2';
+const VERSION = 'party-3';
 const FILES = [
   './', 'style.css', 'app.js', 'ui.js', 'manifest.webmanifest',
   'games/speedball.js', 'games/pot.js', 'games/imposter.js', 'games/deal.js', 'games/words.js',
