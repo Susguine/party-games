@@ -2,7 +2,7 @@
 // Bump VERSION with each change, or phones keep running the old copy.
 const VERSION = 'party-2';
 const FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'ui.js', 'manifest.webmanifest',
+  './', 'style.css', 'app.js', 'ui.js', 'manifest.webmanifest',
   'games/speedball.js', 'games/pot.js', 'games/imposter.js', 'games/deal.js', 'games/words.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
