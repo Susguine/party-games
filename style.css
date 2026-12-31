@@ -68,6 +68,8 @@ ul, ol { padding: 0; list-style: none; }
 .ball { --d: 112px; flex: none; width: var(--d); height: var(--d); border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: calc(var(--d) * .54); line-height: 1; box-shadow: inset -6px -8px 0 #dbe3f2; }
 .drew-1 .ball { --d: 190px; }
 .ball.small { --d: 52px; box-shadow: inset -3px -4px 0 #dbe3f2; }
+/* The item art sits inside the ball, never past its rim. */
+.pip { width: calc(var(--d) * .72); height: calc(var(--d) * .72); object-fit: contain; }
 .dropping .ball { animation: drop .5s calc(var(--i) * .15s) backwards; }
 @keyframes drop {
   0% { transform: translateY(-75vh); animation-timing-function: ease-in; }
@@ -87,6 +89,7 @@ ul, ol { padding: 0; list-style: none; }
 .tool:disabled { opacity: .45; text-decoration: none; }
 .draw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .steps { list-style: decimal; padding-left: 1.3em; display: grid; gap: 8px; margin-bottom: 16px; }
+.credit { margin: 4px 0 22px; font-size: 13px; font-weight: 600; opacity: .72; }
 .power-list { margin: 22px 0; display: grid; gap: 16px; }
 .power-list li { display: flex; gap: 14px; align-items: center; }
 
