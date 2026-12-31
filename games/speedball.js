@@ -4,6 +4,16 @@ import { POWERUPS, newGame, takeTurn, undoTurn } from './pot.js';
 const KEY = 'speedball';
 const byId = Object.fromEntries(POWERUPS.map((p) => [p.id, p]));
 
+/**
+ * The artwork on a ball. Nintendo item art, used with permission; see README.
+ * If a file ever fails to load the emoji takes its place, so the game still reads.
+ */
+function pip(p) {
+  const img = h('img', { class: 'pip', src: `images/powerups/${p.img}`, alt: '', loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', () => img.replaceWith(document.createTextNode(p.icon)), { once: true });
+  return img;
+}
+
 let audio;
 /** The tock of a ping pong ball landing. */
 function tock(delay) {
@@ -33,7 +43,7 @@ function open(root, goHome) {
     const table = h('section', { class: `table drew-${state.drawn.length} ${dropping ? 'dropping' : ''}`, 'aria-live': 'polite' },
       state.drawn.length
         ? state.drawn.map((id, i) => h('div', { class: 'half' },
-            h('div', { class: 'ball', style: `--i:${i}`, 'aria-hidden': 'true' }, byId[id].icon),
+            h('div', { class: 'ball', style: `--i:${i}`, 'aria-hidden': 'true' }, pip(byId[id])),
             h('div', { class: 'ball-text' },
               h('h2', {}, byId[id].name),
               h('p', {}, byId[id].rule))))
@@ -85,8 +95,9 @@ function open(root, goHome) {
           h('li', {}, 'The first team to finish their beers wins.')),
         h('p', {}, 'The first pot holds 22 balls, two of each power-up except the Star. When it runs out, all 24 go back in and the Stars join.'),
         h('ul', { class: 'power-list' }, POWERUPS.map((p) => h('li', {},
-          h('span', { class: 'ball small', 'aria-hidden': 'true' }, p.icon),
-          h('div', {}, h('h2', {}, p.name), h('p', {}, p.rule)))))));
+          h('span', { class: 'ball small', 'aria-hidden': 'true' }, pip(p)),
+          h('div', {}, h('h2', {}, p.name), h('p', {}, p.rule))))),
+        h('p', { class: 'credit' }, 'Power-up artwork © Nintendo, used with permission. Nintendo does not sponsor or endorse this game.')));
   }
 
   play();

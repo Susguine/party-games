@@ -1,18 +1,18 @@
 // Super Speedball Charged rules, with no screen code so they can be tested.
 
 export const POWERUPS = [
-  { id: 'green', icon: '🟢', name: 'Green Shell', rule: 'Normal throw. Nothing special.' },
-  { id: 'red', icon: '🔴', name: 'Red Shell', rule: 'You get two tries.' },
-  { id: 'blue', icon: '🔵', name: 'Blue Shell', rule: 'The person you hit cannot move.' },
-  { id: 'spiked', icon: '🦔', name: 'Spiked Shell', rule: 'The other team loses their first throw.' },
-  { id: 'banana', icon: '🍌', name: 'Banana Peel', rule: 'The other team must touch their butts to the floor before getting the ball.' },
-  { id: 'bobomb', icon: '💣', name: 'Bob-omb', rule: 'Remove one opponent before the throw.' },
-  { id: 'chomp', icon: '🐶', name: 'Chain Chomp', rule: 'You can protect the ball while the other team tries to get it.' },
-  { id: 'mushroom', icon: '🍄', name: 'Mushroom', rule: 'If you hit the can, you and your teammate both drink.' },
-  { id: 'star', icon: '⭐', name: 'Star', rule: 'If you hit a player’s can, they have to get a new one.' },
-  { id: 'lightning', icon: '⚡', name: 'Lightning Bolt', rule: 'The other team must get the ball on their knees.' },
-  { id: 'blooper', icon: '🦑', name: 'Blooper', rule: 'The other team keeps their eyes closed until the ball hits the can.' },
-  { id: 'bullet', icon: '🚀', name: 'Bullet Bill', rule: 'Hit the table and go between the two cans. That counts as a hit.' },
+  { id: 'green', icon: '🟢', img: 'green.png', name: 'Green Shell', rule: 'Normal throw. Nothing special.' },
+  { id: 'red', icon: '🔴', img: 'red.png', name: 'Red Shell', rule: 'You get two tries.' },
+  { id: 'blue', icon: '🔵', img: 'blue.png', name: 'Blue Shell', rule: 'The person you hit cannot move.' },
+  { id: 'spiked', icon: '🦔', img: 'spiked.png', name: 'Spiked Shell', rule: 'The other team loses their first throw.' },
+  { id: 'banana', icon: '🍌', img: 'banana.png', name: 'Banana Peel', rule: 'The other team must touch their butts to the floor before getting the ball.' },
+  { id: 'bobomb', icon: '💣', img: 'bobomb.png', name: 'Bob-omb', rule: 'Remove one opponent before the throw.' },
+  { id: 'chomp', icon: '🐶', img: 'chomp.png', name: 'Chain Chomp', rule: 'You can protect the ball while the other team tries to get it.' },
+  { id: 'mushroom', icon: '🍄', img: 'mushroom.png', name: 'Mushroom', rule: 'If you hit the can, you and your teammate both drink.' },
+  { id: 'star', icon: '⭐', img: 'star.png', name: 'Star', rule: 'If you hit a player’s can, they have to get a new one.' },
+  { id: 'lightning', icon: '⚡', img: 'lightning.png', name: 'Lightning Bolt', rule: 'The other team must get the ball on their knees.' },
+  { id: 'blooper', icon: '🦑', img: 'blooper.png', name: 'Blooper', rule: 'The other team keeps their eyes closed until the ball hits the can.' },
+  { id: 'bullet', icon: '🚀', img: 'bullet.png', name: 'Bullet Bill', rule: 'Hit the table and go between the two cans. That counts as a hit.' },
 ];
 
 const PER_TYPE = 2;
