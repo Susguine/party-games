@@ -1,0 +1,44 @@
+// Super Speedball Charged rules, with no screen code so they can be tested.
+
+export const POWERUPS = [
+  { id: 'green', icon: '🟢', name: 'Green Shell', rule: 'Normal throw. Nothing special.' },
+  { id: 'red', icon: '🔴', name: 'Red Shell', rule: 'You get two tries.' },
+  { id: 'blue', icon: '🔵', name: 'Blue Shell', rule: 'The person you hit cannot move.' },
+  { id: 'spiked', icon: '🦔', name: 'Spiked Shell', rule: 'The other team loses their first throw.' },
+  { id: 'banana', icon: '🍌', name: 'Banana Peel', rule: 'The other team must touch their butts to the floor before getting the ball.' },
+  { id: 'bobomb', icon: '💣', name: 'Bob-omb', rule: 'Remove one opponent before the throw.' },
+  { id: 'chomp', icon: '🐶', name: 'Chain Chomp', rule: 'You can protect the ball while the other team tries to get it.' },
+  { id: 'mushroom', icon: '🍄', name: 'Mushroom', rule: 'If you hit the can, you and your teammate both drink.' },
+  { id: 'star', icon: '⭐', name: 'Star', rule: 'If you hit a player’s can, they have to get a new one.' },
+  { id: 'lightning', icon: '⚡', name: 'Lightning Bolt', rule: 'The other team must get the ball on their knees.' },
+  { id: 'blooper', icon: '🦑', name: 'Blooper', rule: 'The other team keeps their eyes closed until the ball hits the can.' },
+  { id: 'bullet', icon: '🚀', name: 'Bullet Bill', rule: 'Hit the table and go between the two cans. That counts as a hit.' },
+];
+
+const PER_TYPE = 2;
+const allBalls = () => POWERUPS.flatMap((p) => Array(PER_TYPE).fill(p.id));
+
+/** The first pot: 22 balls. Both Stars wait in the discard pile. */
+export function newPot(shuffle) {
+  return { balls: shuffle(allBalls().filter((id) => id !== 'star')), starsIn: false };
+}
+
+/**
+ * Draw balls. An empty pot refills with all 24, Stars included. If that happens
+ * halfway through a draw, the ball already in hand stays out of the refill.
+ */
+export function draw(pot, count, shuffle) {
+  const balls = [...pot.balls];
+  const drawn = [];
+  let refilled = false;
+  while (drawn.length < count) {
+    if (balls.length === 0) {
+      const refill = allBalls();
+      for (const id of drawn) refill.splice(refill.indexOf(id), 1);
+      balls.push(...shuffle(refill));
+      refilled = true;
+    }
+    drawn.push(balls.pop());
+  }
+  return { drawn, refilled, pot: { balls, starsIn: pot.starsIn || refilled } };
+}
